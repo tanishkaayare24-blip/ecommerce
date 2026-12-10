@@ -1,11 +1,14 @@
 const prisma = require('../lib/prisma');
 
 /**
- * Admin order list.
+ * Admin order list (optimized in Phase 7; baseline described in bench/REPORT.md).
  *
- * BASELINE (Phase 6) implementation on purpose: OFFSET pagination + COUNT(*), and the
- * customer and items are loaded with one query *per order* (the classic N+1).
- * Phase 7 benchmarks this, then replaces it.
+ *  1. Page of ids only: index-only scan on (status, created_at) / (created_at) - no row
+ *     data is read for rows that are skipped.
+ *  2. Details for just those ids, with customer + items fetched by Prisma in two batched
+ *     IN (...) queries. Total queries per request: 5, independent of page size (was 2 + 2N).
+ *  3. Keyset pagination via `cursor` (createdAt + id of the last row), so deep pages
+ *     cost the same as page 1. Page numbers still work for random access.
  */
 function buildWhere({ status, from, to, customer, q }) {
   return {
@@ -22,29 +25,73 @@ function endOfDay(d) {
   return e;
 }
 
+function encodeCursor(row) {
+  return Buffer.from(`${row.createdAt.toISOString()}|${row.id}`).toString('base64url');
+}
+
+function decodeCursor(cursor) {
+  try {
+    const [iso, id] = Buffer.from(cursor, 'base64url').toString().split('|');
+    const createdAt = new Date(iso);
+    const n = Number(id);
+    if (Number.isNaN(createdAt.getTime()) || !Number.isInteger(n)) return null;
+    return { createdAt, id: n };
+  } catch {
+    return null;
+  }
+}
+
+const listSelect = {
+  id: true,
+  orderNumber: true,
+  status: true,
+  paymentStatus: true,
+  total: true,
+  createdAt: true,
+  user: { select: { id: true, name: true, email: true } },
+  items: { select: { productName: true, quantity: true }, orderBy: { id: 'asc' } },
+};
+
 const adminOrderRepository = {
   buildWhere,
+  encodeCursor,
+  decodeCursor,
 
   async list(params) {
     const where = buildWhere(params);
-    const [orders, total] = await Promise.all([
+    const keyset = params.cursor ? decodeCursor(params.cursor) : null;
+    const pageWhere = keyset
+      ? {
+          AND: [
+            where,
+            { OR: [{ createdAt: { lt: keyset.createdAt } }, { createdAt: keyset.createdAt, id: { lt: keyset.id } }] },
+          ],
+        }
+      : where;
+
+    const [page, total] = await Promise.all([
       prisma.order.findMany({
-        where,
+        where: pageWhere,
+        select: { id: true, createdAt: true },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (params.page - 1) * params.pageSize,
         take: params.pageSize,
+        ...(keyset ? {} : { skip: (params.page - 1) * params.pageSize }),
       }),
       prisma.order.count({ where }),
     ]);
 
-    for (const order of orders) {
-      order.user = await prisma.user.findUnique({
-        where: { id: order.userId },
-        select: { id: true, name: true, email: true },
-      });
-      order.items = await prisma.orderItem.findMany({ where: { orderId: order.id } });
-    }
-    return { items: orders, total };
+    const rows = page.length
+      ? await prisma.order.findMany({ where: { id: { in: page.map((p) => p.id) } }, select: listSelect })
+      : [];
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const items = page.map((p) => byId.get(p.id));
+    const last = page[page.length - 1];
+
+    return {
+      items,
+      total,
+      nextCursor: page.length === params.pageSize ? encodeCursor(last) : null,
+    };
   },
 };
 

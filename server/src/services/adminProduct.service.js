@@ -4,6 +4,7 @@ const prisma = require('../lib/prisma');
 const ApiError = require('../utils/ApiError');
 const auditService = require('./audit.service');
 const { toProductDetail, pageMeta } = require('../utils/mappers');
+const { invalidateProducts } = require('../lib/cache');
 
 const detailInclude = { category: true, images: { orderBy: { sortOrder: 'asc' } } };
 
@@ -102,6 +103,7 @@ const adminProductService = {
       );
       return created;
     });
+    invalidateProducts([product.id]);
     return toProductDetail(product);
   },
 
@@ -133,11 +135,12 @@ const adminProductService = {
       }
       return updated;
     });
+    invalidateProducts([id]);
     return toProductDetail(product);
   },
 
   async adjustStock(id, { stockQuantity, delta, reason }, actor) {
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const before = await tx.product.findUnique({ where: { id } });
       if (!before) throw ApiError.notFound('Product not found');
       const next = stockQuantity ?? before.stockQuantity + delta;
@@ -154,6 +157,8 @@ const adminProductService = {
       );
       return toProductDetail(updated);
     });
+    invalidateProducts([id]);
+    return result;
   },
 
   /** Soft delete: products referenced by past orders keep their history. */
@@ -165,6 +170,7 @@ const adminProductService = {
       await tx.cartItem.deleteMany({ where: { productId: id } });
       await auditService.record({ actorId: actor.id, action: 'PRODUCT_DEACTIVATED', entityType: 'Product', entityId: id, changes: { sku: before.sku }, ip: actor.ip }, tx);
     });
+    invalidateProducts([id]);
     return { id, isActive: false };
   },
 
@@ -258,6 +264,7 @@ const adminProductService = {
       );
     }, { timeout: 120000, maxWait: 10000 });
 
+    invalidateProducts();
     return { totalRows: records.length, created, updated, rejected: errors.length, errors: errors.slice(0, 100) };
   },
 };

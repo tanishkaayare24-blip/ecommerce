@@ -1,0 +1,36 @@
+EXPLAIN plans (after) - 2026-12-10T17:45:12.107Z
+
+## Keyword search (FULLTEXT MATCH ... AGAINST)
+SELECT p.id, p.sku, p.name, p.price, p.stock_quantity, p.created_at FROM products p WHERE p.is_active = 1 AND MATCH(p.name, p.description) AGAINST ('+steel*' IN BOOLEAN MODE) ORDER BY p.created_at DESC, p.id DESC LIMIT 24 OFFSET 0
+
+table | type     | possible_keys                                    | key                          | rows | filtered | Extra                                           
+------+----------+--------------------------------------------------+------------------------------+------+----------+-------------------------------------------------
+p     | fulltext | idx_products_active_created,idx_products_active_ | ft_products_name_description | 1    | 100      | Using where; Ft_hints: no_ranking; Using filesor
+
+## Category + price filter, sort by price
+SELECT p.id, p.name, p.price FROM products p WHERE p.is_active = 1 AND p.category_id = 3 AND p.price BETWEEN 100 AND 800 ORDER BY p.price ASC, p.id ASC LIMIT 24
+
+table | type  | possible_keys                                    | key                                | rows | filtered | Extra                
+------+-------+--------------------------------------------------+------------------------------------+------+----------+----------------------
+p     | range | idx_products_category_active_price,idx_products_ | idx_products_category_active_price | 113  | 100      | Using index condition
+
+## Popularity sort (denormalized sales_count + index)
+SELECT p.id, p.name FROM products p WHERE p.is_active = 1 ORDER BY p.sales_count DESC, p.id DESC LIMIT 24 OFFSET 24
+
+table | type  | possible_keys                                    | key                       | rows | filtered | Extra                           
+------+-------+--------------------------------------------------+---------------------------+------+----------+---------------------------------
+p     | index | idx_products_active_created,idx_products_active_ | idx_products_active_sales | 48   | 100      | Using where; Backward index scan
+
+## Admin orders: status + date range, newest first (ids only, deferred join)
+SELECT o.id FROM orders o WHERE o.status = 'SHIPPED' AND o.created_at BETWEEN NOW() - INTERVAL 90 DAY AND NOW() ORDER BY o.created_at DESC, o.id DESC LIMIT 25
+
+table | type  | possible_keys                                | key                       | rows | filtered | Extra                                        
+------+-------+----------------------------------------------+---------------------------+------+----------+----------------------------------------------
+o     | range | idx_orders_status_created,idx_orders_created | idx_orders_status_created | 210  | 100      | Using where; Backward index scan; Using index
+
+## Admin orders: keyset page (replaces deep OFFSET)
+SELECT o.id FROM orders o WHERE (o.created_at < '2026-07-01' OR (o.created_at = '2026-07-01' AND o.id < 1000)) ORDER BY o.created_at DESC, o.id DESC LIMIT 25
+
+table | type  | possible_keys              | key                | rows | filtered | Extra                                        
+------+-------+----------------------------+--------------------+------+----------+----------------------------------------------
+o     | range | PRIMARY,idx_orders_created | idx_orders_created | 188  | 100      | Using where; Backward index scan; Using index

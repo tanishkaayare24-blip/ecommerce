@@ -1,9 +1,8 @@
 // ShopStack database schema (MySQL 8).
 // Table/column names are snake_case in MySQL and camelCase in JS via @map/@@map.
 //
-// NOTE: Phase 1 intentionally only has primary keys, unique keys and the indexes
-// MySQL/Prisma create for foreign keys. Performance indexes are added in a later
-// migration (Phase 7) so the "before" benchmark is honest.
+// Phase 1 only had primary/unique keys and FK indexes. The performance indexes below
+// (marked "Phase 7") were added after the baseline benchmark - see bench/REPORT.md.
 
 generator client {
   provider = "prisma-client-js"
@@ -92,6 +91,8 @@ model Product {
   lowStockThreshold Int      @default(10) @map("low_stock_threshold")
   isLowStock        Boolean  @default(false) @map("is_low_stock")
   isActive          Boolean  @default(true) @map("is_active")
+  // Phase 7: denormalized units sold (non-cancelled orders) so popularity sort is an index scan
+  salesCount        Int      @default(0) @map("sales_count")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -101,6 +102,12 @@ model Product {
   cartItems  CartItem[]
   orderItems OrderItem[]
 
+  // Phase 7 performance indexes
+  @@index([categoryId, isActive, price], map: "idx_products_category_active_price")
+  @@index([isActive, createdAt], map: "idx_products_active_created")
+  @@index([isActive, price], map: "idx_products_active_price")
+  @@index([isActive, salesCount], map: "idx_products_active_sales")
+  @@fulltext([name, description], map: "ft_products_name_description")
   @@map("products")
 }
 
@@ -170,6 +177,10 @@ model Order {
   items         OrderItem[]
   statusHistory OrderStatusHistory[]
 
+  // Phase 7 performance indexes
+  @@index([status, createdAt], map: "idx_orders_status_created")
+  @@index([createdAt], map: "idx_orders_created")
+  @@index([userId, createdAt], map: "idx_orders_user_created")
   @@map("orders")
 }
 

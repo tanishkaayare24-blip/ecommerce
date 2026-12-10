@@ -225,6 +225,16 @@ async function seedOrders(customers, products, adminId) {
   }
   for (const batch of chunk(items, 2000)) await prisma.orderItem.createMany({ data: batch });
   for (const batch of chunk(history, 2000)) await prisma.orderStatusHistory.createMany({ data: batch });
+  // Keep products.sales_count (popularity) consistent with the seeded orders.
+  await prisma.$executeRawUnsafe(`
+    UPDATE products p
+    LEFT JOIN (
+      SELECT oi.product_id, SUM(oi.quantity) AS sold
+      FROM order_items oi JOIN orders o ON o.id = oi.order_id
+      WHERE o.status <> 'CANCELLED' AND oi.product_id IS NOT NULL
+      GROUP BY oi.product_id
+    ) s ON s.product_id = p.id
+    SET p.sales_count = COALESCE(s.sold, 0)`);
   return { orders: created.length, items: items.length, history: history.length };
 }
 

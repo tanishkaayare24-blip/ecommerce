@@ -77,3 +77,32 @@ describe('GET /api/categories', () => {
     expect(bySlug).toEqual({ laptops: 2, phones: 1 });
   });
 });
+
+describe('Phase 7 optimizations', () => {
+  test('words shorter than the FULLTEXT minimum fall back to a name LIKE search', async () => {
+    const res = await request(app).get('/api/products').query({ q: 'ga' }).expect(200);
+    expect(res.body.data.map((p) => p.sku)).toEqual(['L-2']); // "Gaming Laptop"
+  });
+
+  test('multi-word search requires every word (boolean mode)', async () => {
+    const res = await request(app).get('/api/products').query({ q: 'gaming laptop' }).expect(200);
+    expect(res.body.data.map((p) => p.sku)).toEqual(['L-2']);
+  });
+
+  test('responses over 1 KB are gzip-compressed when the client accepts it', async () => {
+    const big = await createProduct({ categoryId: phones.id, description: 'Long description. '.repeat(200), sku: 'BIG-1' });
+    const res = await request(app).get(`/api/products/${big.id}`).set('Accept-Encoding', 'gzip').expect(200);
+    expect(res.headers['content-encoding']).toBe('gzip');
+
+    // Tiny responses are not worth compressing (below the 1 KB threshold)
+    const small = await request(app).get('/api/health').set('Accept-Encoding', 'gzip').expect(200);
+    expect(small.headers['content-encoding']).toBeUndefined();
+  });
+
+  test('popularity sort follows units sold (sales_count)', async () => {
+    const l1 = await prisma.product.findUnique({ where: { sku: 'L-1' } });
+    await prisma.product.update({ where: { id: l1.id }, data: { salesCount: 50 } });
+    const res = await request(app).get('/api/products').query({ sort: 'popularity' }).expect(200);
+    expect(res.body.data[0].sku).toBe('L-1');
+  });
+});

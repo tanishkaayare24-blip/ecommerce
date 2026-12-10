@@ -1,0 +1,38 @@
+EXPLAIN plans (before) - 2026-12-10T17:37:06.631Z
+
+## Keyword search (LIKE on name + description)
+SELECT id, category_id, sku, name, description, price, stock_quantity, created_at FROM products WHERE is_active = 1 AND (name LIKE '%steel%' OR description LIKE '%steel%') ORDER BY created_at DESC, id DESC LIMIT 24 OFFSET 0
+
+table    | type | possible_keys | key  | rows | filtered           | Extra                      
+---------+------+---------------+------+------+--------------------+----------------------------
+products | ALL  | NULL          | NULL | 4896 | 2.0985679626464844 | Using where; Using filesort
+
+## Category + price filter, sort by price
+SELECT id, name, price FROM products WHERE is_active = 1 AND category_id = 3 AND price BETWEEN 100 AND 800 ORDER BY price ASC, id ASC LIMIT 24
+
+table    | type | possible_keys             | key                       | rows | filtered           | Extra                      
+---------+------+---------------------------+---------------------------+------+--------------------+----------------------------
+products | ref  | products_category_id_fkey | products_category_id_fkey | 250  | 1.1110000610351562 | Using where; Using filesort
+
+## Popularity sort (aggregate order_items per request)
+SELECT p.id, p.name FROM products p LEFT JOIN (SELECT product_id, COUNT(*) AS c FROM order_items GROUP BY product_id) agg ON agg.product_id = p.id WHERE p.is_active = 1 ORDER BY COALESCE(agg.c, 0) DESC, p.id DESC LIMIT 24 OFFSET 24
+
+table       | type  | possible_keys               | key                         | rows | filtered | Extra                                       
+------------+-------+-----------------------------+-----------------------------+------+----------+---------------------------------------------
+p           | ALL   | NULL                        | NULL                        | 4896 | 10       | Using where; Using temporary; Using filesort
+<derived2>  | ref   | <auto_key0>                 | <auto_key0>                 | 10   | 100      | NULL                                        
+order_items | index | order_items_product_id_fkey | order_items_product_id_fkey | 5044 | 100      | Using index                                 
+
+## Admin orders: status + date range, newest first
+SELECT * FROM orders WHERE status = 'SHIPPED' AND created_at BETWEEN NOW() - INTERVAL 90 DAY AND NOW() ORDER BY created_at DESC, id DESC LIMIT 25
+
+table  | type | possible_keys | key  | rows | filtered           | Extra                      
+-------+------+---------------+------+------+--------------------+----------------------------
+orders | ALL  | NULL          | NULL | 1950 | 2.2220001220703125 | Using where; Using filesort
+
+## Admin orders: deep OFFSET page
+SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 25 OFFSET 1500
+
+table  | type | possible_keys | key  | rows | filtered | Extra         
+-------+------+---------------+------+------+----------+---------------
+orders | ALL  | NULL          | NULL | 1950 | 100      | Using filesort

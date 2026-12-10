@@ -235,3 +235,34 @@ describe('Dashboard stats and audit log', () => {
     expect(res.body.data.every((l) => l.entityType === 'Product')).toBe(true);
   });
 });
+
+describe('Phase 7: keyset pagination and cache invalidation', () => {
+  test('cursor pagination walks every order exactly once, newest first', async () => {
+    const all = (await request(app).get('/api/admin/orders').query({ pageSize: 100 }).set(auth(admin.token)).expect(200)).body.data.map((o) => o.id);
+    const seen = [];
+    let cursor;
+    do {
+      const res = await request(app).get('/api/admin/orders').query({ pageSize: 2, ...(cursor ? { cursor } : {}) }).set(auth(admin.token)).expect(200);
+      seen.push(...res.body.data.map((o) => o.id));
+      cursor = res.body.meta.nextCursor;
+    } while (cursor);
+    expect(seen).toEqual(all);
+  });
+
+  test('product detail cache is invalidated by admin stock changes', async () => {
+    const p = await createProduct({ categoryId: category.id, stockQuantity: 30 });
+    expect((await request(app).get(`/api/products/${p.id}`).expect(200)).body.data.stockQuantity).toBe(30);
+    await request(app).patch(`/api/admin/products/${p.id}/stock`).set(auth(admin.token)).send({ stockQuantity: 3 }).expect(200);
+    expect((await request(app).get(`/api/products/${p.id}`).expect(200)).body.data.stockQuantity).toBe(3);
+  });
+
+  test('checkout and cancel keep sales_count in sync', async () => {
+    const buyer = await createUser();
+    const p = await createProduct({ categoryId: category.id, stockQuantity: 10 });
+    await request(app).post('/api/cart/items').set(auth(buyer.token)).send({ productId: p.id, quantity: 3 }).expect(200);
+    const order = (await request(app).post('/api/orders/checkout').set(auth(buyer.token)).send({ shipping: SHIPPING }).expect(201)).body.data;
+    expect((await prisma.product.findUnique({ where: { id: p.id } })).salesCount).toBe(3);
+    await request(app).post(`/api/orders/${order.id}/cancel`).set(auth(buyer.token)).expect(200);
+    expect((await prisma.product.findUnique({ where: { id: p.id } })).salesCount).toBe(0);
+  });
+});

@@ -1,0 +1,502 @@
+{
+  "meta": {
+    "label": "before",
+    "date": "2026-12-10T18:21:52.108Z",
+    "serverCodeCommit": "468ca7e",
+    "serverCodeDirty": false,
+    "database": "ecommerce_baseline",
+    "node": "v24.15.0",
+    "os": "Windows_NT 10.0.26300",
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1195G7 @ 2.90GHz x8",
+    "memoryGb": 17,
+    "settings": {
+      "repeat": 3,
+      "connections": 10,
+      "durationSec": 10,
+      "warmupSec": 3,
+      "acceptEncoding": "gzip"
+    }
+  },
+  "results": {
+    "products_keyword_search": {
+      "group": "Product search",
+      "latencyAvgMs": 120.26,
+      "latencyP95Ms": 191.62,
+      "latencyP99Ms": 368.56,
+      "requestsPerSec": 83.3,
+      "avgResponseBytes": 7988,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 833,
+          "requestsPerSec": 83.3,
+          "latencyAvgMs": 120.26,
+          "latencyP50Ms": 108.88,
+          "latencyP95Ms": 191.62,
+          "latencyP99Ms": 243.13,
+          "avgResponseBytes": 7988,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 936,
+          "requestsPerSec": 93.6,
+          "latencyAvgMs": 106.23,
+          "latencyP50Ms": 93.35,
+          "latencyP95Ms": 163.52,
+          "latencyP99Ms": 368.56,
+          "avgResponseBytes": 7988,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 375,
+          "requestsPerSec": 37.5,
+          "latencyAvgMs": 265.88,
+          "latencyP50Ms": 238.97,
+          "latencyP95Ms": 475.24,
+          "latencyP99Ms": 663.63,
+          "avgResponseBytes": 7988,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "products_category_price_filter": {
+      "group": "Product search",
+      "latencyAvgMs": 34.75,
+      "latencyP95Ms": 52.3,
+      "latencyP99Ms": 70.7,
+      "requestsPerSec": 287.11,
+      "avgResponseBytes": 7910,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 2871,
+          "requestsPerSec": 287.11,
+          "latencyAvgMs": 34.75,
+          "latencyP50Ms": 32.82,
+          "latencyP95Ms": 52.3,
+          "latencyP99Ms": 70.7,
+          "avgResponseBytes": 7910,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 3281,
+          "requestsPerSec": 328.1,
+          "latencyAvgMs": 30.42,
+          "latencyP50Ms": 28.43,
+          "latencyP95Ms": 45.19,
+          "latencyP99Ms": 60.59,
+          "avgResponseBytes": 7910,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 1734,
+          "requestsPerSec": 173.4,
+          "latencyAvgMs": 57.59,
+          "latencyP50Ms": 51.22,
+          "latencyP95Ms": 101.94,
+          "latencyP99Ms": 140.77,
+          "avgResponseBytes": 7910,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "products_popularity_sort": {
+      "group": "Product search",
+      "latencyAvgMs": 158.67,
+      "latencyP95Ms": 282.35,
+      "latencyP99Ms": 310.04,
+      "requestsPerSec": 63,
+      "avgResponseBytes": 8017,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 630,
+          "requestsPerSec": 63,
+          "latencyAvgMs": 158.67,
+          "latencyP50Ms": 141.58,
+          "latencyP95Ms": 290.93,
+          "latencyP99Ms": 431.41,
+          "avgResponseBytes": 8017,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 730,
+          "requestsPerSec": 73,
+          "latencyAvgMs": 134.89,
+          "latencyP50Ms": 128.54,
+          "latencyP95Ms": 213.07,
+          "latencyP99Ms": 250.14,
+          "avgResponseBytes": 8017,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 561,
+          "requestsPerSec": 56.1,
+          "latencyAvgMs": 177.11,
+          "latencyP50Ms": 170.11,
+          "latencyP95Ms": 282.35,
+          "latencyP99Ms": 310.04,
+          "avgResponseBytes": 8017,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "products_browse_newest": {
+      "group": "Product search",
+      "latencyAvgMs": 78.67,
+      "latencyP95Ms": 136.29,
+      "latencyP99Ms": 231.33,
+      "requestsPerSec": 126.7,
+      "avgResponseBytes": 8005,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 1537,
+          "requestsPerSec": 153.7,
+          "latencyAvgMs": 64.61,
+          "latencyP50Ms": 60.03,
+          "latencyP95Ms": 102.73,
+          "latencyP99Ms": 146.65,
+          "avgResponseBytes": 8005,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 1267,
+          "requestsPerSec": 126.7,
+          "latencyAvgMs": 78.67,
+          "latencyP50Ms": 70.15,
+          "latencyP95Ms": 136.29,
+          "latencyP99Ms": 231.33,
+          "avgResponseBytes": 8005,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 892,
+          "requestsPerSec": 89.2,
+          "latencyAvgMs": 112.07,
+          "latencyP50Ms": 98.22,
+          "latencyP95Ms": 204,
+          "latencyP99Ms": 288.23,
+          "avgResponseBytes": 8005,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "product_detail": {
+      "group": "Product detail",
+      "latencyAvgMs": 21.87,
+      "latencyP95Ms": 36.6,
+      "latencyP99Ms": 52.49,
+      "requestsPerSec": 455.5,
+      "avgResponseBytes": 2952,
+      "non2xxPerRun": [
+        101,
+        89,
+        65
+      ],
+      "runs": [
+        {
+          "requests": 4907,
+          "requestsPerSec": 490.7,
+          "latencyAvgMs": 20.32,
+          "latencyP50Ms": 19.57,
+          "latencyP95Ms": 30.37,
+          "latencyP99Ms": 37.93,
+          "avgResponseBytes": 2952,
+          "non2xx": 101,
+          "errors": 0
+        },
+        {
+          "requests": 4555,
+          "requestsPerSec": 455.5,
+          "latencyAvgMs": 21.87,
+          "latencyP50Ms": 19.8,
+          "latencyP95Ms": 36.6,
+          "latencyP99Ms": 52.49,
+          "avgResponseBytes": 2953,
+          "non2xx": 89,
+          "errors": 0
+        },
+        {
+          "requests": 2933,
+          "requestsPerSec": 293.3,
+          "latencyAvgMs": 33.99,
+          "latencyP50Ms": 29.92,
+          "latencyP95Ms": 63.33,
+          "latencyP99Ms": 85.41,
+          "avgResponseBytes": 2947,
+          "non2xx": 65,
+          "errors": 0
+        }
+      ]
+    },
+    "categories": {
+      "group": "Product detail",
+      "latencyAvgMs": 35.39,
+      "latencyP95Ms": 61.27,
+      "latencyP99Ms": 145.36,
+      "requestsPerSec": 282.2,
+      "avgResponseBytes": 3240,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 3048,
+          "requestsPerSec": 304.8,
+          "latencyAvgMs": 32.67,
+          "latencyP50Ms": 27.3,
+          "latencyP95Ms": 52.57,
+          "latencyP99Ms": 145.36,
+          "avgResponseBytes": 3240,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 2822,
+          "requestsPerSec": 282.2,
+          "latencyAvgMs": 35.39,
+          "latencyP50Ms": 29.04,
+          "latencyP95Ms": 61.27,
+          "latencyP99Ms": 164.5,
+          "avgResponseBytes": 3240,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 1773,
+          "requestsPerSec": 177.3,
+          "latencyAvgMs": 56.18,
+          "latencyP50Ms": 50.48,
+          "latencyP95Ms": 92.87,
+          "latencyP99Ms": 134.11,
+          "avgResponseBytes": 3240,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "admin_orders_list": {
+      "group": "Admin orders",
+      "latencyAvgMs": 185.09,
+      "latencyP95Ms": 290.91,
+      "latencyP99Ms": 326.62,
+      "requestsPerSec": 54,
+      "avgResponseBytes": 7749,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 540,
+          "requestsPerSec": 54,
+          "latencyAvgMs": 185.09,
+          "latencyP50Ms": 171.75,
+          "latencyP95Ms": 290.91,
+          "latencyP99Ms": 326.62,
+          "avgResponseBytes": 7749,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 680,
+          "requestsPerSec": 68,
+          "latencyAvgMs": 147.42,
+          "latencyP50Ms": 145.78,
+          "latencyP95Ms": 187.42,
+          "latencyP99Ms": 229.47,
+          "avgResponseBytes": 7749,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 380,
+          "requestsPerSec": 38,
+          "latencyAvgMs": 260.48,
+          "latencyP50Ms": 238.46,
+          "latencyP95Ms": 426.18,
+          "latencyP99Ms": 512.52,
+          "avgResponseBytes": 7749,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "admin_orders_status_date_filter": {
+      "group": "Admin orders",
+      "latencyAvgMs": 160.34,
+      "latencyP95Ms": 215.79,
+      "latencyP99Ms": 263.86,
+      "requestsPerSec": 62.1,
+      "avgResponseBytes": 7718,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 621,
+          "requestsPerSec": 62.1,
+          "latencyAvgMs": 160.34,
+          "latencyP50Ms": 154.48,
+          "latencyP95Ms": 215.79,
+          "latencyP99Ms": 263.86,
+          "avgResponseBytes": 7718,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 846,
+          "requestsPerSec": 84.6,
+          "latencyAvgMs": 118.26,
+          "latencyP50Ms": 115.98,
+          "latencyP95Ms": 149.85,
+          "latencyP99Ms": 166.68,
+          "avgResponseBytes": 7718,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 429,
+          "requestsPerSec": 42.9,
+          "latencyAvgMs": 231.57,
+          "latencyP50Ms": 219.55,
+          "latencyP95Ms": 331.62,
+          "latencyP99Ms": 390.89,
+          "avgResponseBytes": 7718,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "admin_orders_customer_filter": {
+      "group": "Admin orders",
+      "latencyAvgMs": 127.98,
+      "latencyP95Ms": 183.17,
+      "latencyP99Ms": 205.99,
+      "requestsPerSec": 78,
+      "avgResponseBytes": 7737,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 789,
+          "requestsPerSec": 78.91,
+          "latencyAvgMs": 127.14,
+          "latencyP50Ms": 120.37,
+          "latencyP95Ms": 183.17,
+          "latencyP99Ms": 194.91,
+          "avgResponseBytes": 7737,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 780,
+          "requestsPerSec": 78,
+          "latencyAvgMs": 127.98,
+          "latencyP50Ms": 123.5,
+          "latencyP95Ms": 168.19,
+          "latencyP99Ms": 205.99,
+          "avgResponseBytes": 7735,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 341,
+          "requestsPerSec": 34.1,
+          "latencyAvgMs": 290.96,
+          "latencyP50Ms": 268.77,
+          "latencyP95Ms": 475.52,
+          "latencyP99Ms": 576.3,
+          "avgResponseBytes": 7739,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    },
+    "admin_orders_deep_page": {
+      "group": "Admin orders",
+      "latencyAvgMs": 293.19,
+      "latencyP95Ms": 452.1,
+      "latencyP99Ms": 493.62,
+      "requestsPerSec": 33.4,
+      "avgResponseBytes": 7745,
+      "non2xxPerRun": [
+        0,
+        0,
+        0
+      ],
+      "runs": [
+        {
+          "requests": 638,
+          "requestsPerSec": 63.8,
+          "latencyAvgMs": 156.45,
+          "latencyP50Ms": 144.36,
+          "latencyP95Ms": 246.13,
+          "latencyP99Ms": 321.26,
+          "avgResponseBytes": 7745,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 330,
+          "requestsPerSec": 33,
+          "latencyAvgMs": 300.92,
+          "latencyP50Ms": 272.54,
+          "latencyP95Ms": 549.58,
+          "latencyP99Ms": 648.41,
+          "avgResponseBytes": 7745,
+          "non2xx": 0,
+          "errors": 0
+        },
+        {
+          "requests": 334,
+          "requestsPerSec": 33.4,
+          "latencyAvgMs": 293.19,
+          "latencyP50Ms": 266.85,
+          "latencyP95Ms": 452.1,
+          "latencyP99Ms": 493.62,
+          "avgResponseBytes": 7745,
+          "non2xx": 0,
+          "errors": 0
+        }
+      ]
+    }
+  }
+}

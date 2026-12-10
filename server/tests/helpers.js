@@ -3,6 +3,7 @@ const request = require('supertest');
 const prisma = require('../src/lib/prisma');
 const { createApp } = require('../src/app');
 const { signAccessToken } = require('../src/utils/tokens');
+const { cache } = require('../src/lib/cache');
 
 const app = createApp();
 
@@ -12,6 +13,7 @@ const TABLES = [
 ];
 
 async function resetDb() {
+  cache.clear();
   await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0');
   for (const t of TABLES) await prisma.$executeRawUnsafe(`TRUNCATE TABLE \`${t}\``);
   await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1');

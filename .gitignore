@@ -8,3 +8,5 @@ coverage/
 .vscode/
 .idea/
 server/uploads/
+.bench-baseline/
+bench/results-scratch.json

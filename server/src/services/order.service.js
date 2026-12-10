@@ -9,6 +9,7 @@ const auditService = require('./audit.service');
 const notificationService = require('./notification.service');
 const { calculateTotals, lineTotal } = require('../utils/pricing');
 const { toOrderSummary, toOrderDetail } = require('../utils/orderMappers');
+const { invalidateProducts } = require('../lib/cache');
 const { pageMeta } = require('../utils/mappers');
 
 /** Allowed status transitions (state machine). */
@@ -104,7 +105,7 @@ const orderService = {
    * Any failure rolls everything back, so stock is never lost and the cart is untouched.
    */
   async checkout(userId, shipping) {
-    const { orderId, newlyLowStock } = await prisma.$transaction(async (tx) => {
+    const { orderId, newlyLowStock, productIds } = await prisma.$transaction(async (tx) => {
       const cart = await tx.cart.findUnique({ where: { userId }, include: { items: { orderBy: { id: 'asc' } } } });
       if (!cart || cart.items.length === 0) throw ApiError.badRequest('Your cart is empty');
 
@@ -174,9 +175,10 @@ const orderService = {
           tx,
         );
       }
-      return { orderId: order.id, newlyLowStock: newly };
+      return { orderId: order.id, newlyLowStock: newly, productIds: lines.map((l) => l.productId) };
     }, TX_OPTIONS);
 
+    invalidateProducts(productIds); // stock shown on product pages changed
     if (newlyLowStock.length) notificationService.lowStockAlert(newlyLowStock);
     return toOrderDetail(await orderRepository.findById(orderId));
   },
@@ -237,6 +239,7 @@ const orderService = {
       if (!order) throw ApiError.notFound('Order not found');
       result = await applyTransition(tx, order, toStatus, ctx);
     }, TX_OPTIONS);
+    if (toStatus === 'CANCELLED') invalidateProducts(order.items.map((i) => i.productId).filter(Boolean));
     notifyStatusChange(order, toStatus, result);
     return toOrderDetail(await orderRepository.findById(orderId));
   },

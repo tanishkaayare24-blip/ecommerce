@@ -3,6 +3,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const pinoHttp = require('pino-http');
+const compression = require('compression');
 
 const env = require('./config/env');
 const logger = require('./lib/logger');
@@ -16,6 +17,7 @@ function createApp() {
   app.disable('x-powered-by');
 
   app.use(helmet());
+  app.use(compression()); // gzip responses > 1 KB (Phase 7)
   app.use(
     cors({
       origin: env.clientOrigins,

@@ -24,16 +24,19 @@ const inventoryRepository = {
     const affected = await tx.$executeRaw`
       UPDATE products
       SET stock_quantity = stock_quantity - ${quantity},
-          is_low_stock = (stock_quantity <= low_stock_threshold)
+          is_low_stock = (stock_quantity <= low_stock_threshold),
+          sales_count = sales_count + ${quantity}
       WHERE id = ${productId} AND is_active = 1 AND stock_quantity >= ${quantity}`;
     return affected === 1;
   },
 
+  /** Restock after a cancellation: returns the units and takes them back out of sales_count. */
   increment(tx, productId, quantity) {
     return tx.$executeRaw`
       UPDATE products
       SET stock_quantity = stock_quantity + ${quantity},
-          is_low_stock = (stock_quantity <= low_stock_threshold)
+          is_low_stock = (stock_quantity <= low_stock_threshold),
+          sales_count = GREATEST(sales_count - ${quantity}, 0)
       WHERE id = ${productId}`;
   },
 

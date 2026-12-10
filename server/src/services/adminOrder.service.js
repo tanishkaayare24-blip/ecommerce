@@ -5,8 +5,8 @@ const { pageMeta } = require('../utils/mappers');
 
 const adminOrderService = {
   async list(query) {
-    const { items, total } = await adminOrderRepository.list(query);
-    return { items: items.map(toOrderSummary), meta: pageMeta({ ...query, total }) };
+    const { items, total, nextCursor } = await adminOrderRepository.list(query);
+    return { items: items.map(toOrderSummary), meta: { ...pageMeta({ ...query, total }), nextCursor } };
   },
 
   get(id) {
