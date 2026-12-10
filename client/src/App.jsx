@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import { RequireAuth, RequireRole } from './components/RouteGuards';
@@ -14,10 +15,13 @@ import OrderDetailPage from './pages/OrderDetailPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { NotFoundPage, ForbiddenPage } from './pages/MiscPages';
-
-function Placeholder({ title }) {
-  return <h1 className="text-2xl font-bold">{title}</h1>;
-}
+import AdminLayout from './components/AdminLayout';
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
+const AdminOrderDetailPage = lazy(() => import('./pages/admin/AdminOrderDetailPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
 
 export default function App() {
   const { count } = useCart();
@@ -40,7 +44,14 @@ export default function App() {
         </Route>
 
         <Route path="admin" element={<RequireRole roles={ADMIN_ROLES} />}>
-          <Route index element={<Placeholder title="Admin dashboard" />} />
+          <Route element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="orders/:id" element={<AdminOrderDetailPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="audit" element={<AdminAuditPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

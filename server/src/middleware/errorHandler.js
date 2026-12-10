@@ -25,6 +25,10 @@ function errorHandler(err, req, res, next) {
     }
   }
 
+  if (err.name === 'MulterError') {
+    err = ApiError.badRequest(err.code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 5 MB)' : err.message);
+  }
+
   // Malformed JSON body from express.json()
   if (err.type === 'entity.parse.failed') {
     err = ApiError.badRequest('Malformed JSON body');

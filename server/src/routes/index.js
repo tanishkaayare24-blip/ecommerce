@@ -5,6 +5,7 @@ const authRoutes = require('./auth.routes');
 const { productRouter, categoryRouter } = require('./product.routes');
 const cartRoutes = require('./cart.routes');
 const orderRoutes = require('./order.routes');
+const adminRoutes = require('./admin.routes');
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use('/products', productRouter);
 router.use('/categories', categoryRouter);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
+router.use('/admin', adminRoutes);
 
 module.exports = router;
