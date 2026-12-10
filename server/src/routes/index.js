@@ -2,6 +2,7 @@ const { Router } = require('express');
 const prisma = require('../lib/prisma');
 const { ok } = require('../utils/response');
 const authRoutes = require('./auth.routes');
+const { productRouter, categoryRouter } = require('./product.routes');
 
 const router = Router();
 
@@ -11,5 +12,7 @@ router.get('/health', async (req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/products', productRouter);
+router.use('/categories', categoryRouter);
 
 module.exports = router;
