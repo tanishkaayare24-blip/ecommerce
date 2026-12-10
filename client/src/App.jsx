@@ -1,18 +1,34 @@
 import { Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
+import { RequireAuth, RequireRole } from './components/RouteGuards';
+import { ADMIN_ROLES } from './context/AuthContext';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import { NotFoundPage, ForbiddenPage } from './pages/MiscPages';
 
-function Placeholder() {
-  return (
-    <main className="mx-auto max-w-5xl p-8">
-      <h1 className="text-3xl font-bold">ShopStack</h1>
-      <p className="mt-2 text-slate-600">Frontend scaffold. Pages arrive in later phases.</p>
-    </main>
-  );
+function Placeholder({ title }) {
+  return <h1 className="text-2xl font-bold">{title}</h1>;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="*" element={<Placeholder />} />
+      <Route element={<Layout />}>
+        <Route index element={<Placeholder title="Home" />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="forbidden" element={<ForbiddenPage />} />
+
+        <Route element={<RequireAuth />}>
+          <Route path="orders" element={<Placeholder title="My orders" />} />
+        </Route>
+
+        <Route path="admin" element={<RequireRole roles={ADMIN_ROLES} />}>
+          <Route index element={<Placeholder title="Admin dashboard" />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
     </Routes>
   );
 }
