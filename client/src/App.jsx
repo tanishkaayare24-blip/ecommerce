@@ -7,6 +7,10 @@ import HomePage from './pages/HomePage';
 import ProductListPage from './pages/ProductListPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import OrderSuccessPage from './pages/OrderSuccessPage';
+import MyOrdersPage from './pages/MyOrdersPage';
+import OrderDetailPage from './pages/OrderDetailPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { NotFoundPage, ForbiddenPage } from './pages/MiscPages';
@@ -29,7 +33,10 @@ export default function App() {
         <Route path="forbidden" element={<ForbiddenPage />} />
 
         <Route element={<RequireAuth />}>
-          <Route path="orders" element={<Placeholder title="My orders" />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="orders" element={<MyOrdersPage />} />
+          <Route path="orders/:id" element={<OrderDetailPage />} />
+          <Route path="orders/:id/success" element={<OrderSuccessPage />} />
         </Route>
 
         <Route path="admin" element={<RequireRole roles={ADMIN_ROLES} />}>

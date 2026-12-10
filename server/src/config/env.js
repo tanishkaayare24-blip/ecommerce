@@ -12,6 +12,11 @@ const schema = z.object({
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.string().default('info'),
   LOW_STOCK_THRESHOLD: z.coerce.number().int().nonnegative().default(10),
+  // Automation switches (see docs/METRICS.md)
+  AUTO_CONFIRM_PAID_ORDERS: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
 });
 
 const parsed = schema.safeParse(process.env);
